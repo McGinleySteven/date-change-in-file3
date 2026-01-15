@@ -1,0 +1,52 @@
+Sub ConvertDatesToText()
+    Dim ws As Worksheet
+    Dim lastRow As Long
+    Dim cell As Range
+    Dim dateString As String
+    
+    ' 1. Set the specific worksheet
+    On Error Resume Next
+    Set ws = ThisWorkbook.Sheets("NewCustomer#sCreated")
+    On Error GoTo 0
+    
+    ' Check if sheet exists
+    If ws Is Nothing Then
+        MsgBox "Sheet 'NewCustomer#sCreated' not found!", vbCritical
+        Exit Sub
+    End If
+    
+    ' Speed up the macro by turning off screen updating
+    Application.ScreenUpdating = False
+    
+    ' 2. Determine the last used row in the sheet (looking at all columns)
+    lastRow = ws.Cells(ws.Rows.Count, "B").End(xlUp).Row
+    If ws.Cells(ws.Rows.Count, "R").End(xlUp).Row > lastRow Then
+        lastRow = ws.Cells(ws.Rows.Count, "R").End(xlUp).Row
+    End If
+    
+    ' 3. Loop through Column B
+    For Each cell In ws.Range("B1:B" & lastRow)
+        If IsDate(cell.Value) And cell.Value <> "" Then
+            ' Capture the date value
+            dateString = Format(cell.Value, "MM/DD/YYYY")
+            ' Change format to Text so it stays as a string
+            cell.NumberFormat = "@"
+            ' Write the formatted text back
+            cell.Value = dateString
+        End If
+    Next cell
+    
+    ' 4. Loop through Column R
+    For Each cell In ws.Range("R1:R" & lastRow)
+        If IsDate(cell.Value) And cell.Value <> "" Then
+            dateString = Format(cell.Value, "MM/DD/YYYY")
+            cell.NumberFormat = "@"
+            cell.Value = dateString
+        End If
+    Next cell
+    
+    ' Turn screen updating back on
+    Application.ScreenUpdating = True
+    
+    MsgBox "Dates in Columns B and R have been converted to Text.", vbInformation
+End Sub
